@@ -1,0 +1,78 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # Route vers User Service (authentification et gestion utilisateurs)
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/**, /api/users/**, /api/patients/**, /api/medecins/**, /api/secretaires/**, /api/administrateurs/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+
+        # Route vers Appointment Service (gestion des rendez-vous)
+        - id: appointment-service
+          uri: lb://appointment-service
+          predicates:
+            - Path=/api/rendezvous/**, /api/types-rendezvous/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+
+        # Route vers Billing Service (facturation et paiements)
+        - id: billing-service
+          uri: lb://billing-service
+          predicates:
+            - Path=/api/factures/**, /api/paiements/**, /api/revenus/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+
+        # Route vers Medical Service (dossiers médicaux)
+        - id: medical-service
+          uri: lb://medical-service
+          predicates:
+            - Path=/api/prescriptions/**, /api/antecedents/**, /api/allergies/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+
+        # Route vers Notification Service (messagerie et notifications)
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/messages/**, /api/notifications/**, /ws/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /$\{segment}
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

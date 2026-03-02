@@ -1,0 +1,50 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: user-service
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+# Configuration JWT
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000  # 24 heures en millisecondes
+
+# Configuration CORS
+cors:
+  allowed:
+    origins: "http://localhost:3000,http://localhost:4200"
+    methods: "GET,POST,PUT,DELETE,OPTIONS,PATCH"
+    headers: "*"
+  allow:
+    credentials: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+
+logging:
+  level:
+    com.clinique.user: DEBUG
+    org.springframework.security: DEBUG
